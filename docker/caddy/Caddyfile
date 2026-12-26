@@ -1,0 +1,18 @@
+:80 {
+	encode gzip zstd
+
+	@api path /api/* /docs /docs/*
+	handle @api {
+		reverse_proxy api:3000 {
+			header_up X-Forwarded-Proto {header.X-Forwarded-Proto}
+			header_up X-Forwarded-Host {host}
+		}
+	}
+
+	handle {
+		reverse_proxy web:3000 {
+			header_up X-Forwarded-Proto {header.X-Forwarded-Proto}
+			header_up X-Forwarded-Host {host}
+		}
+	}
+}

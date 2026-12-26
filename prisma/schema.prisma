@@ -1,0 +1,61 @@
+// SCTO Prisma schema (MySQL 8.4) — baseline.
+// Auth/audit models support the global session guard and audit service.
+// Domain (tariff versioning, consumption history) is added with migrations as features land.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  totpSecret   String?  @map("totp_secret") @db.VarChar(255)
+  role         String   @default("admin") @db.VarChar(32)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  auditLogs AuditLog[]
+  sessions  AdminSession[]
+
+  @@map("admin_users")
+}
+
+model AdminSession {
+  id          String    @id @default(cuid())
+  adminUserId String    @map("admin_user_id")
+  sessionHash String    @unique @map("session_hash") @db.Char(64)
+  expiresAt   DateTime  @map("expires_at")
+  revokedAt   DateTime? @map("revoked_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  ipHash      String?   @map("ip_hash") @db.Char(64)
+  userAgent   String?   @map("user_agent") @db.VarChar(512)
+
+  adminUser AdminUser @relation(fields: [adminUserId], references: [id])
+
+  @@index([adminUserId, expiresAt], map: "idx_admin_session_user_expiry")
+  @@map("admin_sessions")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?  @map("actor_id")
+  action     String   @db.VarChar(128)
+  entityType String   @map("entity_type") @db.VarChar(64)
+  entityId   String?  @map("entity_id") @db.VarChar(191)
+  before     Json?
+  after      Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  actor AdminUser? @relation(fields: [actorId], references: [id])
+
+  @@index([entityType, entityId, createdAt], map: "idx_audit_entity_time")
+  @@index([actorId, createdAt], map: "idx_audit_actor_time")
+  @@map("audit_logs")
+}

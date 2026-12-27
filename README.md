@@ -13,8 +13,9 @@ NestJS 12 REST API + official MCP server for SCTO (Solar & CFE Tariff Optimizer)
 ## Run
 
 ```bash
-cp ../.env.example .env   # set strong values (MYSQL_PASSWORD, SESSION_SECRET, MCP_API_KEY, ...)
-docker compose up -d --build   # from the workspace root
+# create .env with strong values: MYSQL_PASSWORD, MYSQL_ROOT_PASSWORD, REDIS_PASSWORD,
+# SESSION_SECRET, MCP_API_KEY, and AI_API_KEY (optional AI chat)
+docker compose up -d --build
 ```
 
-Read `API_GUIDELINES.md` and `SECURITY.md` before changes. Single tenant is out of scope: identity is `tenant_id` (hogar) via path/header until auth exists.
+Single tenant is out of scope: identity is `tenant_id` (hogar) via path/header until auth exists.

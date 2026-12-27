@@ -1,7 +1,7 @@
 :80 {
 	encode gzip zstd
 
-	@api path /api/* /docs /docs/*
+	@api path /api/* /docs /docs/* /mcp
 	handle @api {
 		reverse_proxy api:3000 {
 			header_up X-Forwarded-Proto {header.X-Forwarded-Proto}

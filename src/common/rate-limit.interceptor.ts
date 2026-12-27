@@ -11,6 +11,9 @@ export class RateLimitInterceptor implements NestInterceptor {
 
   intercept(ctx: ExecutionContext, next: CallHandler): Observable<any> {
     const req = ctx.switchToHttp().getRequest();
+    // Skip self-calls from the MCP/chat executor (shared loopback IP would exhaust the bucket).
+    const internalSecret = process.env.INTERNAL_API_SECRET || 'scto-internal-dev';
+    if (req.headers?.['x-scto-internal'] === internalSecret) return next.handle();
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [ctx.getHandler(), ctx.getClass()]);
     const limit = isPublic ? 120 : 60;
     const windowMs = 60_000;

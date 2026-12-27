@@ -11,14 +11,20 @@ import { AuditService } from './common/audit.service.js';
 import { HealthController } from './health.controller.js';
 import { TariffsModule } from './modules/tariffs/tariffs.module.js';
 import { SimulationModule } from './modules/simulation/simulation.module.js';
+import { MarketplaceModule } from './modules/marketplace/marketplace.module.js';
+import { RecibosModule } from './modules/recibos/recibos.module.js';
 import { McpServerModule } from './mcp/mcp.module.js';
+import { ChatModule } from './modules/chat/chat.module.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     TariffsModule,
     SimulationModule,
+    MarketplaceModule,
+    RecibosModule,
     McpServerModule,
+    ChatModule,
   ],
   controllers: [HealthController],
   providers: [

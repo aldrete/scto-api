@@ -7,6 +7,7 @@ import { TariffsModule } from '../modules/tariffs/tariffs.module.js';
 import { SimulationModule } from '../modules/simulation/simulation.module.js';
 import { TariffsTools } from './tariffs.tools.js';
 import { SimulationTools } from './simulation.tools.js';
+import { EndpointToolsService } from './endpoint-tools.service.js';
 
 // MCP transport: Streamable HTTP at /mcp (stateless, scales behind Caddy) from the same Nest app.
 // Auth: session AuthGuard is bypassed via @Public(); ApiKeyGuard (bearer MCP_API_KEY) applies instead.
@@ -22,6 +23,7 @@ import { SimulationTools } from './simulation.tools.js';
       decorators: [Public(), UseGuards(ApiKeyGuard)],
     }),
   ],
-  providers: [TariffsTools, SimulationTools],
+  providers: [TariffsTools, SimulationTools, EndpointToolsService],
+  exports: [EndpointToolsService],
 })
 export class McpServerModule {}
